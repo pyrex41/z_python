@@ -50,6 +50,23 @@ services:
       - ./src:/app/src
     command: uv run uvicorn zapier_triggers_api.main:app --host 0.0.0.0 --port 8000 --reload
 
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zapier_triggers_worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://zapier:zapier_dev_password@postgres:5432/zapier_triggers
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+    command: uv run python -m zapier_triggers_api.worker
+
 volumes:
   postgres_data:
   redis_data:

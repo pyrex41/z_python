@@ -47,7 +47,7 @@ async def get_current_org(
     from sqlmodel import select
 
     result = await session.execute(select(Organization))
-    orgs = result.scalars().all()
+    orgs: list[Organization] = list(result.scalars().all())
 
     for org in orgs:
         if verify_api_key(api_key, org.api_key_hash):

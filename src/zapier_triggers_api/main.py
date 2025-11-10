@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from zapier_triggers_api.config import settings
-from zapier_triggers_api.routes import events
+from zapier_triggers_api.routes import events, inbox
 
 app = FastAPI(
     title="Zapier Triggers API",
@@ -25,6 +25,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(events.router)
+app.include_router(inbox.router)
 
 
 @app.get("/")

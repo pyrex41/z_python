@@ -41,12 +41,12 @@ async def check_deduplication(
 
 async def queue_event(event_id: str, org_id: str, redis: Redis) -> None:
     """Queue event to Redis Streams for delivery."""
-    stream_data = {
+    stream_data: dict[str, str | int | float] = {
         "event_id": str(event_id),
         "org_id": str(org_id),
         "timestamp": datetime.utcnow().isoformat(),
     }
-    await redis.xadd(settings.redis_stream_name, stream_data)
+    await redis.xadd(settings.redis_stream_name, stream_data)  # type: ignore[arg-type]
 
 
 @router.post(

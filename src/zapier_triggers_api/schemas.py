@@ -20,3 +20,33 @@ class EventResponse(BaseModel):
     type: str
     created_at: str
     status: str = "pending"
+
+
+class InboxEvent(BaseModel):
+    """Inbox event details."""
+
+    id: UUID
+    type: str
+    payload: dict
+    created_at: str
+    delivery_status: str
+
+
+class InboxResponse(BaseModel):
+    """Inbox listing response with pagination."""
+
+    events: list[InboxEvent]
+    next_cursor: str | None = None
+
+
+class AckRequest(BaseModel):
+    """Batch acknowledgment request."""
+
+    event_ids: list[UUID] = Field(..., min_length=1, max_length=100)
+
+
+class AckResponse(BaseModel):
+    """Acknowledgment response."""
+
+    acknowledged: int
+    failed: int
