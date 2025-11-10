@@ -66,7 +66,6 @@ class EventDelivery(SQLModel, table=True):
     """Event delivery tracking."""
 
     __tablename__ = "event_deliveries"
-    __table_args__ = (Index("ix_event_deliveries_status", "status"),)
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     event_id: UUID = Field(foreign_key="events.id", index=True)

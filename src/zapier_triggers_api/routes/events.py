@@ -17,7 +17,7 @@ from zapier_triggers_api.rate_limit import check_rate_limit
 from zapier_triggers_api.redis_client import get_redis
 from zapier_triggers_api.schemas import EventCreate, EventResponse
 
-router = APIRouter(prefix="/events", tags=["events"])
+router = APIRouter(prefix="/api/events", tags=["events"])
 
 
 async def check_deduplication(
