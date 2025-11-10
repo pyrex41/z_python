@@ -5,7 +5,7 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS builder
 WORKDIR /app
 
 # Copy dependency files
-COPY pyproject.toml .python-version ./
+COPY pyproject.toml .python-version uv.lock ./
 
 # Install dependencies (leverages UV's cache)
 RUN uv sync --frozen --no-dev

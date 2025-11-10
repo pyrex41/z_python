@@ -11,7 +11,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from zapier_triggers_api.auth import hash_api_key
-from zapier_triggers_api.database import async_engine
+from zapier_triggers_api.database import engine
 from zapier_triggers_api.models import Organization, PlanTier
 
 
@@ -20,7 +20,7 @@ async def create_benchmark_org() -> tuple[str, str]:
     api_key = "zap_test_benchmark_key_for_load_testing_purposes_only_12345"
     api_key_hash = hash_api_key(api_key)
 
-    async with AsyncSession(async_engine) as session:
+    async with AsyncSession(engine) as session:
         # Check if org already exists
         query = select(Organization).where(Organization.name == "Benchmark Test Org")
         result = await session.exec(query)

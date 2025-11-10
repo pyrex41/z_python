@@ -20,6 +20,7 @@ dependencies = [
     "pydantic>=2.9.0",
     "pydantic-settings>=2.6.0",
     "httpx>=0.28.1",
+    "greenlet>=3.2.4",
 ]
 
 [project.optional-dependencies]

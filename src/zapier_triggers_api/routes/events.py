@@ -76,19 +76,26 @@ async def create_event(
             detail="Payload exceeds 256KB limit",
         )
 
+    # Capture org_id before commit (will be expired after)
+    org_id = org.id
+
     # Create event and delivery record in transaction
+    event_id = uuid4()
+    event_type = event_data.type
+    event_created_at = datetime.utcnow()
+
     event = Event(
-        id=uuid4(),
-        org_id=org.id,
-        type=event_data.type,
+        id=event_id,
+        org_id=org_id,
+        type=event_type,
         dedup_id=event_data.dedup_id,
         payload=event_data.data,
-        created_at=datetime.utcnow(),
+        created_at=event_created_at,
     )
 
     delivery = EventDelivery(
         id=uuid4(),
-        event_id=event.id,
+        event_id=event_id,
         status=DeliveryStatus.PENDING,
         attempts=0,
         created_at=datetime.utcnow(),
@@ -98,14 +105,14 @@ async def create_event(
     session.add(event)
     session.add(delivery)
     await session.commit()
-    await session.refresh(event)
+    # Removed session.refresh(event) - not needed, all data already captured
 
     # Queue for delivery
-    await queue_event(str(event.id), str(org.id), redis)
+    await queue_event(str(event_id), str(org_id), redis)
 
     return EventResponse(
-        id=event.id,
-        type=event.type,
-        created_at=event.created_at.isoformat(),
+        id=event_id,
+        type=event_type,
+        created_at=event_created_at.isoformat(),
         status="pending",
     )

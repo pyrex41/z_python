@@ -8,11 +8,15 @@ from sqlmodel.ext.asyncio.session import AsyncSession as SQLModelAsyncSession
 
 from zapier_triggers_api.config import settings
 
-# Create async engine
+# Create async engine with connection pooling
 engine: AsyncEngine = create_async_engine(
     settings.database_url,
     echo=settings.environment == "development",
     future=True,
+    pool_size=20,  # Number of connections to keep in pool
+    max_overflow=10,  # Additional connections when pool is full
+    pool_pre_ping=True,  # Verify connection health before using
+    pool_recycle=3600,  # Recycle connections after 1 hour
 )
 
 

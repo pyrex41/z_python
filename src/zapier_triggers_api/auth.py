@@ -1,9 +1,9 @@
 """Authentication and API key management."""
 
+import hashlib
 import secrets
 from typing import Annotated
 
-import bcrypt
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -21,13 +21,19 @@ def generate_api_key(prefix: str = "zap_live_") -> str:
 
 
 def hash_api_key(api_key: str) -> str:
-    """Hash API key with bcrypt."""
-    return bcrypt.hashpw(api_key.encode(), bcrypt.gensalt()).decode()
+    """Hash API key with SHA-256.
+
+    SHA-256 is appropriate for API keys because:
+    - API keys are high-entropy cryptographic secrets (48 random bytes)
+    - No need for slow key derivation (bcrypt is for low-entropy passwords)
+    - Fast verification (<1ms) enables <100ms response time target
+    """
+    return hashlib.sha256(api_key.encode()).hexdigest()
 
 
 def verify_api_key(api_key: str, hashed: str) -> bool:
-    """Verify API key against hash."""
-    return bcrypt.checkpw(api_key.encode(), hashed.encode())
+    """Verify API key against SHA-256 hash using constant-time comparison."""
+    return secrets.compare_digest(hash_api_key(api_key), hashed)
 
 
 async def get_current_org(
@@ -42,11 +48,21 @@ async def get_current_org(
             headers={"WWW-Authenticate": "ApiKey"},
         )
 
-    # Query organization by checking all hashed keys
-    # In production, consider adding an index or separate key table
+    # Extract prefix from API key (first 12 characters)
+    key_prefix = api_key[:12] if len(api_key) >= 12 else None
+    if not key_prefix:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key format",
+            headers={"WWW-Authenticate": "ApiKey"},
+        )
+
+    # Query organizations by prefix for faster lookup (indexed)
     from sqlmodel import select
 
-    result = await session.execute(select(Organization))
+    result = await session.execute(
+        select(Organization).where(Organization.api_key_prefix == key_prefix)
+    )
     orgs: list[Organization] = list(result.scalars().all())
 
     for org in orgs:
